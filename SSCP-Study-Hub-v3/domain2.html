@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domain 2: Access Controls - SSCP Study Hub</title>
+<link rel="stylesheet" href="styles/main.css">
+<style>
+/* Thêm style mới để badge và tiêu đề ngang hàng */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-header .pill {
+  position: static;
+  top: auto;
+  left: auto;
+}
+
+/* Align action buttons in each section card */
+.card.section{ display:flex; flex-direction:column; }
+/* ensure actions aligned and stay in one row when possible */
+.actions{ margin-top:auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.actions .btn{ white-space:nowrap; }
+
+    .pill.d2 { 
+      background: color-mix(in oklab, var(--page-accent) 15%, transparent);
+      color: var(--page-accent);
+      border: 1px solid color-mix(in oklab, var(--page-accent) 40%, transparent);
+    }
+    .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+    .gallery figure{margin:0;background:#fff;border:1px solid #e9eef3;border-radius:12px;overflow:hidden}
+    .gallery img{display:block;width:100%;height:140px;object-fit:contain;background:#fafbfd;cursor:zoom-in}
+    .gallery figcaption{font-size:.85rem;color:#556;font-weight:500;padding:8px 10px;border-top:1px dashed #eef3f8}
+    .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:24px;z-index:9999}
+    .lightbox img{max-width:95vw;max-height:90vh;box-shadow:0 10px 50px rgba(0,0,0,.6);background:#fff;border-radius:8px}
+    .lightbox.show{display:flex}
+  </style>
+
+  <style>
+    :root{ --page-accent: var(--d2); }
+    .hero{ background: radial-gradient(1200px circle at 10% -10%, var(--from), var(--via), var(--to)); }
+    .sg-accent{ --accent: var(--page-accent); }
+    .tagline .pill{ background: color-mix(in oklab, var(--page-accent) 12%, transparent); color: var(--page-accent); }
+    .action-bar button:hover { border-color: var(--page-accent); background: color-mix(in oklab, var(--page-accent) 12%, white); }
+    .modal .title { color: var(--page-accent); }
+    .study-content img{ max-width: 100%; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+    .study-gallery{ display:grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap:1rem; margin-top:1rem; }
+  </style>
+
+
+<style>
+/* Domain 2 readability tweaks */
+.study-prose{line-height:1.65;font-size:1.02rem}
+.study-prose h3,.study-prose h4{margin:1.2rem 0 .4rem}
+.study-prose p{margin:.5rem 0 .85rem}
+.study-prose ul{margin:.5rem 0 1rem; padding-left:1.25rem}
+.study-prose li{margin:.3rem 0}
+.callout{border-left:4px solid var(--d2); padding:.75rem 1rem; background:rgba(233,30,99,.06); border-radius:.5rem; margin:.75rem 0}
+.note{font-weight:600; color:var(--d2)}
+.study-gallery{ display:grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap:1rem; margin-top:1rem; }
+</style>
+
+</head>
+<body class="bg">
+  <div class="container">
+    <div class="search">
+      <input class="search-input" id="sectionSearch" placeholder="Search sections and topics..." />
+    </div>
+
+    <header class="hero">
+      <h2>Domain 2: Access Controls</h2>
+      <p>Identity, Trust, IAM Life Cycle & Access Models</p>
+    </header>
+
+    <section id="sections" class="grid sections"></section>
+
+    
+    <section class="panel overview bottom">
+      <h3>🎯 Domain 2 Key Takeaways</h3>
+      <p>Control who gets in, what they can do, and when — using strong authentication, sound trust models, and well-governed access.</p>
+      <div class="grid stats">
+        <div class="stat"><div class="num">🧩</div><div class="desc">IAAA & IAM life cycle: Identification → Authentication → Authorization → Accounting</div></div>
+        <div class="stat"><div class="num">🔑</div><div class="desc">Auth methods: MFA (TOTP/tokens/biometrics), SSO (Kerberos, ADFS, OIDC)</div></div>
+        <div class="stat"><div class="num">🏷️</div><div class="desc">Models: MAC • DAC • RBAC • ABAC (+ RuBAC, Risk‑based)</div></div>
+        <div class="stat"><div class="num">🧭</div><div class="desc">Zero Trust: verify explicitly, least privilege, continuous evaluation</div></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <button class="close" id="closeModal">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+<script src="data/domain2.data.js" defer></script>
+  <script src="data/domain2.images.js" defer></script>
+<script src="data/quizzes/d2_quiz.data.js"></script>
+<script src="data/flashcards/d2_cards.data.js"></script>
+<script>
+const list = document.getElementById('sections');
+
+function pill(id){ return '<span class="pill">'+id+'</span>'; }
+function bulletList(arr){ return '<ul class="bullets">'+(arr||[]).map(x=>'<li>'+x+'</li>').join('')+'</ul>'; }
+
+function actionBar(sectionId){
+  return '<div class="actions">'+
+    '<button class="btn" data-act="study" data-id="'+sectionId+'">📘 Study</button>'+
+    '<button class="btn" data-act="quiz"  data-id="'+sectionId+'">🧠 Quiz</button>'+
+    '<button class="btn" data-act="flash" data-id="'+sectionId+'">🗂️ Flashcards</button>'+
+  '</div>';
+}
+
+function render(sections){
+  list.innerHTML = sections.map(s=>`
+    <article class="card section">
+      <div class="section-header">
+        ${pill(s.id)}
+        <h3>${s.title}</h3>
+      </div>
+      <p class="muted">${s.description}</p>
+      ${bulletList((s.topics||[]).slice(0,5))}
+      ${actionBar(s.id)}
+    </article>
+  `).join('');
+}
+
+function getSection(id){ return window.sscpData.domain2.sections.find(x=>x.id===id); }
+
+// Modal helpers
+const modal = document.getElementById('modal');
+document.getElementById('closeModal').onclick = ()=>modal.classList.remove('show');
+
+function openStudy(id){
+  const s = getSection(id);
+  const body = document.getElementById('modalBody');
+  const concepts = s.concepts||[];
+  body.innerHTML = '<h2>'+s.title+'</h2><p class="muted">'+s.description+'</p>' +
+    concepts.map((c,i)=>`
+      <div class="concept">
+        <h4>${c.title||('Concept '+(i+1))}</h4>
+        ${c.definition?'<p>'+c.definition+'</p>':''}
+        ${c.details?('<ul>'+c.details.map(d=>'<li>'+d+'</li>').join('')+'</ul>'):''}
+        ${c.example?'<div class="example"><b>Example:</b> '+c.example+'</div>':''}
+        ${c.memory_tip?'<div class="tip">💡 '+c.memory_tip+'</div>':''}
+      </div>`).join('');
+  modal.classList.add('show');
+  const lb=document.getElementById('lightbox'); const li=document.getElementById('lightImg');
+  body.querySelectorAll('.gallery img').forEach(img=>{ img.addEventListener('click',()=>{ li.src=img.src; lb.classList.add('show');});});
+  lb.addEventListener('click',()=>lb.classList.remove('show'));
+  // wire image click-to-zoom
+  const lb=document.getElementById('lightbox'); const li=document.getElementById('lightImg');
+  body.querySelectorAll('.gallery img').forEach(img=>{ img.addEventListener('click',()=>{ li.src=img.src; lb.classList.add('show');});});
+  lb.addEventListener('click',()=>lb.classList.remove('show'));
+}
+
+function openQuiz(id){
+  const qs = (window.d2Quiz[id]||[]);
+  const body = document.getElementById('modalBody');
+  if(!qs.length){ body.innerHTML='<p>No quiz yet for this section.</p>'; modal.classList.add('show');
+  const lb=document.getElementById('lightbox'); const li=document.getElementById('lightImg');
+  body.querySelectorAll('.gallery img').forEach(img=>{ img.addEventListener('click',()=>{ li.src=img.src; lb.classList.add('show');});});
+  lb.addEventListener('click',()=>lb.classList.remove('show')); return; }
+  let idx=0, score=0;
+  const renderQ=()=>{
+    const q=qs[idx];
+    body.innerHTML = `
+      <h2>Quiz: ${getSection(id).title}</h2>
+      <p class="muted">Question ${idx+1} of ${qs.length}</p>
+      <div class="quiz-q">${q.question}</div>
+      <div class="quiz-opts">
+        ${q.options.map((op,i)=>'<button class="opt" data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+op+'</button>').join('')}
+      </div>
+      <div class="explain muted" id="exp" style="display:none">${q.explanation||''}</div>
+      <div class="quiz-nav" id="nav" style="display:none"></div>
+    `;
+    body.querySelectorAll('.opt').forEach(b=>b.onclick=(e)=>{
+      const i=+e.target.dataset.i;
+      e.target.classList.add(i===q.correct?'correct':'wrong');
+      if(i===q.correct) score++;
+      body.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      document.getElementById('exp').style.display='block';
+      const last = (idx===qs.length-1);
+      document.getElementById('nav').style.display='flex';
+      document.getElementById('nav').innerHTML = '<button class="btn" id="nbtn">'+(last?'Finish':'Next')+'</button>';
+      document.getElementById('nbtn').onclick=()=>{
+        if(last){
+          body.innerHTML = '<h2>🎉 Done!</h2><p class="muted">Score: '+score+' / '+qs.length+'</p>';
+        }else{ idx++; renderQ(); }
+      };
+    });
+  };
+  renderQ();
+  modal.classList.add('show');
+  const lb=document.getElementById('lightbox'); const li=document.getElementById('lightImg');
+  body.querySelectorAll('.gallery img').forEach(img=>{ img.addEventListener('click',()=>{ li.src=img.src; lb.classList.add('show');});});
+  lb.addEventListener('click',()=>lb.classList.remove('show'));
+  // wire image click-to-zoom
+  const lb=document.getElementById('lightbox'); const li=document.getElementById('lightImg');
+  body.querySelectorAll('.gallery img').forEach(img=>{ img.addEventListener('click',()=>{ li.src=img.src; lb.classList.add('show');});});
+  lb.addEventListener('click',()=>lb.classList.remove('show'));
+}
+
+function openFlash(id){
+  const cards = (window.d2Cards[id]||[]);
+  const body = document.getElementById('modalBody');
+  if(!cards.length){ body.innerHTML='<p>No flashcards yet for this section.</p>'; modal.classList.add('show');
+  const lb=document.getElementById('lightbox'); const li=document.getElementById('lightImg');
+  body.querySelectorAll('.gallery img').forEach(img=>{ img.addEventListener('click',()=>{ li.src=img.src; lb.classList.add('show');});});
+  lb.addEventListener('click',()=>lb.classList.remove('show')); return; }
+  let i=0, flipped=false;
+
+  const renderDots = () => cards.map((_,idx)=>
+    `<button class="dot" data-idx="${idx}" ${idx===i?'aria-current="true"':''} aria-label="Go to card ${idx+1}"></button>`
+  ).join('');
+
+  const renderCard=()=>{
+    const c = cards[i];
+    body.innerHTML = `
+      <h2>Flashcards: ${getSection(id).title}</h2>
+      <div class="fc-meta">
+        <div class="fc-counter" id="fcCounter">${i+1} / ${cards.length}</div>
+        <div class="fc-dots" id="fcDots">${renderDots()}</div>
+      </div>
+      <div class="fc">
+        <div class="face">${flipped?c.back:c.front}</div>
+      </div>
+      <div class="fc-nav">
+        <button class="btn" id="prev" ${i===0?'disabled':''}>← Prev</button>
+        <button class="btn" id="flip">Flip</button>
+        <button class="btn" id="next" ${i===cards.length-1?'disabled':''}>Next →</button>
+      </div>`;
+    document.getElementById('flip').onclick=()=>{ flipped=!flipped; renderCard(); };
+    document.getElementById('prev').onclick=()=>{ if(i>0){i--; flipped=false; renderCard();} };
+    document.getElementById('next').onclick=()=>{ if(i<cards.length-1){i++; flipped=false; renderCard();} };
+    document.querySelectorAll('#fcDots .dot').forEach(d=>{
+      d.onclick=()=>{ i = +d.getAttribute('data-idx'); flipped=false; renderCard(); };
+    });
+  };
+  renderCard();
+  modal.classList.add('show');
+  const lb=document.getElementById('lightbox'); const li=document.getElementById('lightImg');
+  body.querySelectorAll('.gallery img').forEach(img=>{ img.addEventListener('click',()=>{ li.src=img.src; lb.classList.add('show');});});
+  lb.addEventListener('click',()=>lb.classList.remove('show'));
+  // wire image click-to-zoom
+  const lb=document.getElementById('lightbox'); const li=document.getElementById('lightImg');
+  body.querySelectorAll('.gallery img').forEach(img=>{ img.addEventListener('click',()=>{ li.src=img.src; lb.classList.add('show');});});
+  lb.addEventListener('click',()=>lb.classList.remove('show'));
+}
+
+// event delegation for buttons
+document.addEventListener('click', (e)=>{
+  const b = e.target.closest('button[data-act]'); if(!b) return;
+  const act = b.dataset.act, id=b.dataset.id;
+  if(act==='study') openStudy(id);
+  if(act==='quiz') openQuiz(id);
+  if(act==='flash') openFlash(id);
+});
+
+// initial render
+if (window.sscpData && window.sscpData.domain2){ 
+  render(window.sscpData.domain2.sections); 
+} else { 
+  window.addEventListener('DOMContentLoaded', ()=> render(window.sscpData.domain2.sections));
+}
+
+// search
+document.getElementById('sectionSearch').addEventListener('input', function(){
+  const v = this.value.toLowerCase();
+  const sections = window.sscpData.domain2.sections.filter(s=>
+    (s.title+s.description+(s.topics||[]).join(' ')).toLowerCase().includes(v));
+  render(sections);
+});
+</script>
+<div class="lightbox" id="lightbox"><img id="lightImg" src=""></div>
+</body>
+</html>

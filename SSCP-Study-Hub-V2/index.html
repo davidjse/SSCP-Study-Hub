@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SSCP Study Hub - Dashboard</title>
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body class="bg">
+  <div class="container">
+    <header class="center">
+      <h1 class="title">SSCP Study Hub</h1>
+      <p class="subtitle">Systems Security Certified Practitioner - Complete Interactive Learning Path</p>
+    </header>
+
+    <div class="search">
+      <input id="searchInput" class="search-input" placeholder="Search domains, topics, or concepts..." />
+    </div>
+
+    <section class="grid domains" id="domainsGrid">
+      <!-- Domain 1 card -->
+      <div class="card dom border-d1">
+        <div class="dom-num d1">1.</div>
+        <h3 class="dom-title">Security Concepts &amp; Practices</h3>
+        <p class="dom-sub">Foundation of Information Security</p>
+        <button class="btn dark" onclick="goTo('domain1.html')">View Details</button>
+      </div>
+      <!-- Coming soon cards -->
+      <div class="card dom border-d2">
+        <div class="dom-num d2">2.</div>
+        <h3 class="dom-title">Risk Identification &amp; Analysis</h3>
+        <p class="dom-sub">Coming soon</p>
+        <button class="btn ghost" disabled>Coming Soon</button>
+      </div>
+      <div class="card dom border-d3">
+        <div class="dom-num d3">3.</div>
+        <h3 class="dom-title">Incident Response &amp; Recovery</h3>
+        <p class="dom-sub">Coming soon</p>
+        <button class="btn ghost" disabled>Coming Soon</button>
+      </div>
+      <div class="card dom border-d4">
+        <div class="dom-num d4">4.</div>
+        <h3 class="dom-title">Cryptography</h3>
+        <p class="dom-sub">Coming soon</p>
+        <button class="btn ghost" disabled>Coming Soon</button>
+      </div>
+      <div class="card dom border-d5">
+        <div class="dom-num d5">5.</div>
+        <h3 class="dom-title">Malicious Attacks &amp; Vulnerabilities</h3>
+        <p class="dom-sub">Coming soon</p>
+        <button class="btn ghost" disabled>Coming Soon</button>
+      </div>
+      <div class="card dom border-d6">
+        <div class="dom-num d6">6.</div>
+        <h3 class="dom-title">Systems &amp; Application Security</h3>
+        <p class="dom-sub">Coming soon</p>
+        <button class="btn ghost" disabled>Coming Soon</button>
+      </div>
+      <div class="card dom border-d7">
+        <div class="dom-num d7">7.</div>
+        <h3 class="dom-title">Networks &amp; Communications</h3>
+        <p class="dom-sub">Coming soon</p>
+        <button class="btn ghost" disabled>Coming Soon</button>
+      </div>
+    </section>
+
+    <section class="panel overview">
+      <h3>🎯 SSCP Certification Overview</h3>
+      <p>Systems Security Certified Practitioner - Hands-on cybersecurity skills for IT professionals</p>
+      <div class="grid stats">
+        <div class="stat"><div class="num">7</div><div class="desc">Comprehensive Domains</div></div>
+        <div class="stat"><div class="num">125</div><div class="desc">Exam Questions</div></div>
+        <div class="stat"><div class="num">3</div><div class="desc">Hours Exam Time</div></div>
+        <div class="stat"><div class="num">700</div><div class="desc">Passing Score</div></div>
+      </div>
+    </section>
+  </div>
+
+<script>
+function goTo(p){ window.location.href = p; }
+
+// simple search: filter domain cards by text
+const q = document.getElementById('searchInput');
+q.addEventListener('input', function(){
+  const val = this.value.toLowerCase();
+  document.querySelectorAll('.card.dom').forEach(c=>{
+    const t = c.innerText.toLowerCase();
+    c.style.display = t.includes(val) ? 'flex' : 'none';
+  });
+});
+</script>
+</body>
+</html>

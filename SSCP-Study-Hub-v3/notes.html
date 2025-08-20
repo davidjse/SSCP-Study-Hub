@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSCP Notes</title>
+<link rel="stylesheet" href="styles/dashboard.v14.css">
+<style>
+.container.narrow{max-width:1100px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.select,.input,textarea{padding:10px;border:1px solid var(--border);border-radius:12px}
+.notes{display:grid;gap:12px;margin-top:8px}
+.card.note{display:flex;flex-direction:column;gap:6px}
+.note-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:12px;border:1px solid var(--border);border-radius:999px;padding:2px 8px}
+.note-actions{display:flex;gap:8px;flex-wrap:wrap}
+.note-content{display:none;margin-top:6px;color:var(--text)}
+.note.open .note-content{display:block}
+.btn.icon{padding:8px 10px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.35);display:none;align-items:center;justify-content:center;padding:20px}
+.modal-inner{background:#fff;border-radius:16px;max-width:640px;width:100%;padding:16px 18px;max-height:90vh;overflow:auto}
+.note-form label{display:block;margin:10px 0 4px;font-weight:600}
+.note-form .input, .note-form textarea{width:100%}
+.note-form textarea{min-height:160px;resize:vertical}
+.note-form .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.note-form .img-wrap{display:flex;gap:10px;align-items:center}
+.note-form .img-preview{width:96px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:none}
+.note-ribbon{height:6px;width:100%;border-radius:12px 12px 0 0}
+.note.accent-d1 .note-ribbon{background:var(--d1)} .note.accent-d2 .note-ribbon{background:var(--d2)}
+.note.accent-d3 .note-ribbon{background:var(--d3)} .note.accent-d4 .note-ribbon{background:var(--d4)}
+.note.accent-d5 .note-ribbon{background:var(--d5)} .note.accent-d6 .note-ribbon{background:var(--d6)}
+.note.accent-d7 .note-ribbon{background:var(--d7)}
+</style></head>
+<body class="bg"><div class="container narrow">
+<header class="center"><h1 class="title">SSCP Notes</h1><p class="subtitle">Write and review notes by SSCP domain. Stored locally.</p></header>
+<div class="toolbar">
+  <label>Domain
+    <select id="domain" class="select">
+      <option value="1">1 – Security Concepts & Practices</option>
+      <option value="2">2 – Access Controls</option>
+      <option value="3">3 – Risk Identification, Monitoring & Analysis</option>
+      <option value="4">4 – Incident Response & Recovery</option>
+      <option value="5">5 – Cryptography</option>
+      <option value="6">6 – Network & Communications Security</option>
+      <option value="7">7 – Systems & Application Security</option>
+    </select>
+  </label>
+  <input id="search" class="input" placeholder="Search (title, content, tags, source)">
+  <select id="sort" class="select"><option value="newest" selected>Newest</option><option value="oldest">Oldest</option><option value="title">Title</option></select>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="groupTag"> Group by tag</label>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="compact"> Compact</label>
+  <button class="btn dark" id="btnNew">+ New Note</button>
+  <input type="file" id="importFile" class="hidden" accept="application/json">
+  <button class="btn" id="btnImport">Import</button>
+  <button class="btn" id="btnExport">Export</button>
+  <button class="btn ghost" id="btnPrint">Print</button>
+  <button class="btn ghost" onclick="location.href='index.html'">Back</button>
+</div>
+<div id="stats" class="panel overview" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center">
+  <div><h3 style="margin:0">Overview</h3><p id="statText" class="muted" style="margin:4px 0 0">–</p></div>
+  <div class="badges"><span class="badge" id="badgeCount">0 notes</span></div></div></div>
+<div id="notes" class="notes"></div>
+</div>
+<div class="modal" id="modal"><div class="modal-inner">
+  <h3 style="margin:0 0 8px">New Note</h3>
+  <div class="note-form">
+    <label>Title *</label><input id="fTitle" class="input" placeholder="Write a clear title">
+    <label>Content *</label><textarea id="fContent" class="input" placeholder="Your explanation, bullet points…"></textarea>
+    <label>Source</label><input id="fSource" class="input" placeholder="Book/Page, Link">
+    <label>Tags (comma)</label><input id="fTags" class="input" placeholder="memory, exam, ref">
+    <label>Image</label>
+    <div class="img-wrap">
+      <input id="fImageUrl" class="input" placeholder="https://… (optional)">
+      <input id="fImageFile" type="file" accept="image/*">
+      <img id="imgPrev" class="img-preview" alt="">
+    </div>
+    <div class="actions">
+      <button class="btn dark" id="btnSave">Save</button>
+      <button class="btn ghost" id="btnCancel">Cancel</button>
+    </div>
+  </div>
+</div></div>
+<script>
+const KEY='sscp_notes_by_domain_v1'; const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}; const save=(o)=>localStorage.setItem(KEY,JSON.stringify(o));
+let DB=load(), CURRENT='1', EDIT_INDEX=null;
+const el=id=>document.getElementById(id); const domainSel=el('domain'), notesWrap=el('notes'), search=el('search'); const sortSel=el('sort'); const groupTag=el('groupTag'); const compact=el('compact');
+const modal=el('modal'); const btnNew=el('btnNew'); const btnSave=el('btnSave'); const btnCancel=el('btnCancel'); const btnPrint=el('btnPrint');
+const fTitle=el('fTitle'), fContent=el('fContent'), fSource=el('fSource'), fTags=el('fTags'), fImageUrl=el('fImageUrl'), fImageFile=el('fImageFile'), imgPrev=el('imgPrev'); const statText=el('statText'), badgeCount=el('badgeCount');
+function escapeHtml(s){const d=document.createElement('div'); d.textContent=s==null?'':String(s); return d.innerHTML;}
+function hashHue(str){let h=0; for(let i=0;i<str.length;i++){h=(h*31+str.charCodeAt(i))>>>0;} return h%360;}
+function getArr(){DB[CURRENT]=Array.isArray(DB[CURRENT])?DB[CURRENT]:[]; return DB[CURRENT];} function setArr(a){DB[CURRENT]=a; save(DB);}
+function openModal(i=null){EDIT_INDEX=i; const n=(i==null)?{title:'',content:'',source:'',tags:'',image:''}:getArr()[i]; fTitle.value=n.title||''; fContent.value=n.content||''; fSource.value=n.source||''; fTags.value=n.tags||''; imgPrev.src=n.image||''; imgPrev.style.display=n.image?'block':'none'; fImageUrl.value=''; fImageFile.value=''; modal.style.display='flex';}
+function closeModal(){modal.style.display='none';}
+fImageUrl.addEventListener('input',()=>{imgPrev.src=fImageUrl.value.trim(); imgPrev.style.display=imgPrev.src?'block':'none';});
+fImageFile.addEventListener('change',e=>{const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{imgPrev.src=r.result; imgPrev.style.display='block';}; r.readAsDataURL(f);});
+const sorters={newest:(a,b)=>(b.ts||0)-(a.ts||0),oldest:(a,b)=>(a.ts||0)-(b.ts||0),title:(a,b)=>(a.title||'').localeCompare(b.title||'')};
+function render(){const arr=getArr().slice(); const q=(search.value||'').toLowerCase(); let filtered=arr.filter(n=>(n.title+' '+n.content+' '+(n.tags||'')+' '+(n.source||'')).toLowerCase().includes(q)); filtered.sort((a,b)=>(b.pin===true)-(a.pin===true)||sorters[sortSel.value](a,b)); badgeCount.textContent=`${filtered.length} note${filtered.length==1?'':'s'}`; statText.textContent=`Domain ${CURRENT} – total ${arr.length} notes${q?` | filtered ${filtered.length}`:''}`; document.body.classList.toggle('density-compact', compact.checked); notesWrap.innerHTML=''; if(!filtered.length){notesWrap.innerHTML='<div class="card muted">No notes yet. Click <b>New Note</b>.</div>'; return;}
+  let groups={'__ALL__':filtered}; if(groupTag.checked){groups={}; filtered.forEach(n=>{const tags=(n.tags||'').split(',').map(t=>t.trim()).filter(Boolean); if(tags.length===0){(groups['(untagged)']=groups['(untagged)']||[]).push(n);} else tags.forEach(t=>{(groups[t]=groups[t]||[]).push(n);});});}
+  const renderCard=(n,i)=>{const card=document.createElement('div'); card.className='card note accent-d'+CURRENT; card.innerHTML=`
+    <div class="note-ribbon"></div>
+    <div class="note-head">
+      <div><div style="font-weight:600">${escapeHtml(n.title)}</div><div class="muted">${n.source?escapeHtml(n.source):''}</div></div>
+      <div class="note-actions"><span class="pin" title="Pin/Unpin">⭐</span>${n.tags?`<div class="badges">${n.tags.split(',').map(t=>`<span class="badge tag-chip">${escapeHtml(t.trim())}</span>`).join('')}</div>`:''}<button class="btn icon" data-act="toggle">Details</button><button class="btn icon" data-act="edit">Edit</button><button class="btn icon" data-act="dup">Duplicate</button><button class="btn icon ghost" data-act="del">Delete</button></div>
+    </div>
+    ${n.image?`<img src="${n.image}" alt="" style="max-width:100%;border-radius:8px;border:1px solid var(--border);margin-top:6px">`:''}
+    <div class="note-content"><hr class="sep"><div>${escapeHtml(n.content).replace(/\n/g,'<br>')}</div><div class="muted" style="margin-top:8px">Saved: ${new Date(n.ts||Date.now()).toLocaleString()}</div></div>`;
+    card.querySelectorAll('.tag-chip').forEach(ch=>{const t=ch.textContent.trim(); const hue=hashHue(t); ch.style.backgroundColor=`hsl(${hue},60%,95%)`; ch.style.color=`hsl(${hue},35%,28%)`; ch.style.border='none';});
+    const pinEl=card.querySelector('.pin'); if(n.pin){pinEl.style.filter='grayscale(0%)'; pinEl.style.opacity='1'; card.style.border='2px solid rgba(0,0,0,.08)';} else {pinEl.style.filter='grayscale(70%)'; pinEl.style.opacity='.6';}
+    pinEl.onclick=()=>{ n.pin=!n.pin; setArr(getArr()); render(); };
+    card.querySelector('[data-act="toggle"]').onclick=()=> card.classList.toggle('open');
+    card.querySelector('[data-act="edit"]').onclick=()=> openModal(i);
+    card.querySelector('[data-act="dup"]').onclick=()=>{const all=getArr(); const clone=Object.assign({},n,{ts:Date.now(),pin:false}); all.push(clone); setArr(all); render();};
+    card.querySelector('[data-act="del"]').onclick=()=>{ if(confirm('Delete this note?')){ const all=getArr(); all.splice(i,1); setArr(all); render(); } };
+    notesWrap.appendChild(card);
+  };
+
+  // Drag & drop reorder (within current domain)
+  notesWrap.querySelectorAll('.note').forEach((card, idx)=>{
+    card.setAttribute('draggable','true');
+    card.addEventListener('dragstart', (e)=>{ e.dataTransfer.setData('text/plain', idx); card.classList.add('dragging'); });
+    card.addEventListener('dragend', ()=> card.classList.remove('dragging'));
+    card.addEventListener('dragover', (e)=> e.preventDefault());
+    card.addEventListener('drop', (e)=>{
+      e.preventDefault();
+      const from = parseInt(e.dataTransfer.getData('text/plain'),10);
+      const to = idx;
+      if(isNaN(from)) return;
+      const arr = getArr();
+      const [moved] = arr.splice(from,1);
+      arr.splice(to,0,moved);
+      setArr(arr);
+      render();
+    });
+  });
+
+  if(groupTag.checked){Object.keys(groups).sort((a,b)=>a.localeCompare(b)).forEach(tag=>{const g=groups[tag]; const label=document.createElement('div'); label.className='muted'; label.style.margin='6px 0 -4px 2px'; label.textContent=`# ${tag} (${g.length})`; notesWrap.appendChild(label); g.forEach(n=>renderCard(n,getArr().indexOf(n)));});}
+  else{filtered.forEach(n=>renderCard(n,getArr().indexOf(n)));}
+}
+domainSel.addEventListener('change',()=>{CURRENT=domainSel.value; render();}); search.addEventListener('input',render); sortSel.addEventListener('change',render); groupTag.addEventListener('change',render); compact.addEventListener('change',render);
+btnNew.addEventListener('click',()=>openModal(null)); btnCancel.addEventListener('click',closeModal);
+btnSave.addEventListener('click',()=>{const n={title:fTitle.value.trim(), content:fContent.value.trim(), source:fSource.value.trim(), tags:fTags.value.trim(), image:(document.getElementById('imgPrev').src||'').trim(), pin:false, ts:Date.now()}; if(!n.title||!n.content){alert('Please fill Title and Content'); return;} const arr=getArr(); if(EDIT_INDEX==null){arr.push(n);} else {arr[EDIT_INDEX]=n;} setArr(arr); closeModal(); render();});
+document.getElementById('btnImport').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').addEventListener('change',e=>{const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{try{const o=JSON.parse(r.result||'{}'); if(o && typeof o==='object'){DB=o; save(DB); render();} else alert('Invalid JSON');}catch(err){alert('Invalid JSON');}}; r.readAsText(f);});
+document.getElementById('btnExport').onclick=()=>{const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='sscp-notes.json'; a.click();};
+btnPrint.addEventListener('click',()=>{const arr=getArr().slice().sort(sorters['title']); const q=(search.value||'').toLowerCase(); const filtered=arr.filter(n=>(n.title+' '+n.content+' '+(n.tags||'')+' '+(n.source||'')).toLowerCase().includes(q)); const w=window.open('','_blank'); const doc=`<html><head><meta charset='utf-8'><title>Print – SSCP Notes (Domain ${CURRENT})</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu;line-height:1.45;padding:24px}h1{margin:0 0 10px}.item{margin:16px 0 24px}.muted{color:#555}.tags{font-size:.9em;margin:.2em 0 .6em}.tags span{border:1px solid #ccc;border-radius:999px;padding:2px 8px;margin-right:6px}</style></head><body><h1>SSCP Notes – Domain ${CURRENT}</h1>${filtered.map(n=>`<div class='item'><div><strong>${escapeHtml(n.title)}</strong></div>${n.source?`<div class='muted'>${escapeHtml(n.source)}</div>`:''}${n.tags?`<div class='tags'>${n.tags.split(',').map(t=>`<span>${escapeHtml(t.trim())}</span>`).join('')}</div>`:''}${n.image?`<div><img src='${n.image}' style='max-width:100%;border:1px solid #ccc;border-radius:6px;margin:6px 0'></div>`:''}<div>${escapeHtml(n.content).replace(/\n/g,'<br>')}</div></div>`).join('')}</body></html>`; w.document.open(); w.document.write(doc); w.document.close(); w.focus();});
+const url=new URL(location.href); const pre=url.searchParams.get('domain'); if(pre && ['1','2','3','4','5','6','7'].includes(pre)){ domainSel.value=pre; CURRENT=pre; }
+render();
+</script>
+</body></html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domain 1: Security Concepts & Practices - SSCP Study Hub</title>
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body class="bg">
+  <div class="container">
+    <div class="search">
+      <input class="search-input" id="sectionSearch" placeholder="Search sections and topics..." />
+    </div>
+
+    <header class="hero">
+      <h2>Domain 1: Security Concepts &amp; Practices</h2>
+      <p>Foundation of Information Security</p>
+    </header>
+
+    <section id="sections" class="grid sections"></section>
+
+    <section class="panel overview bottom">
+      <h3>🎯 Domain 1 Key Takeaways</h3>
+      <p>Information Security exists to support organizations in achieving their goals by protecting vital information assets</p>
+      <div class="grid stats">
+        <div class="stat"><div class="num">🏛️</div><div class="desc">Canon 1 takes precedence - Society first</div></div>
+        <div class="stat"><div class="num">🔐</div><div class="desc">CIA: Confidentiality • Integrity • Availability</div></div>
+        <div class="stat"><div class="num">⚖️</div><div class="desc">Due Care vs Diligence: Action vs Verification</div></div>
+        <div class="stat"><div class="num">🛡️</div><div class="desc">Layered Defense: multiple security controls</div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <button class="close" id="closeModal">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+<script src="data/domain1.data.js"></script>
+<script src="data/quizzes/d1_quiz.data.js"></script>
+<script src="data/flashcards/d1_cards.data.js"></script>
+<script>
+const list = document.getElementById('sections');
+
+function pill(id){
+  return '<span class="pill">'+id+'</span>';
+}
+function bulletList(arr){
+  return '<ul class="bullets">'+arr.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+}
+function actionBar(sectionId){
+  return '<div class="actions">'+
+    '<button class="btn study" data-act="study" data-id="'+sectionId+'">📘 Study</button>'+
+    '<button class="btn quiz" data-act="quiz" data-id="'+sectionId+'">🧠 Quiz</button>'+
+    '<button class="btn flash" data-act="flash" data-id="'+sectionId+'">🗂️ Flashcards</button>'+
+  '</div>';
+}
+
+function render(sections){
+  list.innerHTML = sections.map(s=>`
+    <article class="card section">
+      ${pill(s.id)}
+      <h3>${s.title}</h3>
+      <p class="muted">${s.description}</p>
+      ${bulletList((s.topics||[]).slice(0,5))}
+      ${actionBar(s.id)}
+    </article>
+  `).join('');
+
+  // align buttons
+  document.querySelectorAll('.actions').forEach(bar=>{
+    const buttons = bar.querySelectorAll('.btn');
+    buttons.forEach(b=>b.style.minWidth='110px');
+  });
+}
+
+function getSection(id){ return window.sscpData.domain1.sections.find(x=>x.id===id); }
+
+// Modal helpers
+const modal = document.getElementById('modal');
+document.getElementById('closeModal').onclick = ()=>modal.classList.remove('show');
+
+function openStudy(id){
+  const s = getSection(id);
+  const body = document.getElementById('modalBody');
+  const concepts = s.concepts||[];
+  body.innerHTML = '<h2>'+s.title+'</h2><p class="muted">'+s.description+'</p>' +
+    concepts.map((c,i)=>`
+      <div class="concept">
+        <h4>${c.title||('Concept '+(i+1))}</h4>
+        ${c.definition?'<p>'+c.definition+'</p>':''}
+        ${c.details?('<ul>'+c.details.map(d=>'<li>'+d+'</li>').join('')+'</ul>'):''}
+        ${c.example?'<div class="example"><b>Example:</b> '+c.example+'</div>':''}
+        ${c.memory_tip?'<div class="tip">💡 '+c.memory_tip+'</div>':''}
+      </div>`).join('');
+  modal.classList.add('show');
+}
+
+function openQuiz(id){
+  const qs = (window.d1Quiz[id]||[]);
+  const body = document.getElementById('modalBody');
+  if(!qs.length){ body.innerHTML='<p>No quiz yet for this section.</p>'; modal.classList.add('show'); return; }
+  let idx=0, score=0;
+  const renderQ=()=>{
+    const q=qs[idx];
+    body.innerHTML = `
+      <h2>Quiz: ${getSection(id).title}</h2>
+      <p class="muted">Question ${idx+1} of ${qs.length}</p>
+      <div class="quiz-q">${q.question}</div>
+      <div class="quiz-opts">
+        ${q.options.map((op,i)=>'<button class="opt" data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+op+'</button>').join('')}
+      </div>
+      <div class="explain muted" id="exp" style="display:none">${q.explanation||''}</div>
+      <div class="quiz-nav" id="nav" style="display:none"></div>
+    `;
+    body.querySelectorAll('.opt').forEach(b=>b.onclick=(e)=>{
+      const i=+e.target.dataset.i;
+      e.target.classList.add(i===q.correct?'correct':'wrong');
+      if(i===q.correct) score++;
+      body.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      document.getElementById('exp').style.display='block';
+      const last = (idx===qs.length-1);
+      document.getElementById('nav').style.display='flex';
+      document.getElementById('nav').innerHTML = '<button class="btn study" id="nbtn">'+(last?'Finish':'Next')+'</button>';
+      document.getElementById('nbtn').onclick=()=>{
+        if(last){
+          body.innerHTML = '<h2>🎉 Done!</h2><p class="muted">Score: '+score+' / '+qs.length+'</p>';
+        }else{ idx++; renderQ(); }
+      };
+    });
+  };
+  renderQ();
+  modal.classList.add('show');
+}
+
+function openFlash(id){
+  const cards = (window.d1Cards[id]||[]);
+  const body = document.getElementById('modalBody');
+  if(!cards.length){ body.innerHTML='<p>No flashcards yet for this section.</p>'; modal.classList.add('show'); return; }
+  let i=0, flipped=false;
+  const renderCard=()=>{
+    const c = cards[i];
+    body.innerHTML = `
+      <h2>Flashcards: ${getSection(id).title}</h2>
+      <div class="fc">
+        <div class="face">${flipped?c.back:c.front}</div>
+      </div>
+      <div class="fc-nav">
+        <button class="btn" id="prev" ${i===0?'disabled':''}>← Prev</button>
+        <button class="btn" id="flip">Flip</button>
+        <button class="btn" id="next" ${i===cards.length-1?'disabled':''}>Next →</button>
+      </div>`;
+    document.getElementById('flip').onclick=()=>{ flipped=!flipped; renderCard(); };
+    document.getElementById('prev').onclick=()=>{ if(i>0){i--; flipped=false; renderCard();} };
+    document.getElementById('next').onclick=()=>{ if(i<cards.length-1){i++; flipped=false; renderCard();} };
+  };
+  renderCard();
+  modal.classList.add('show');
+}
+
+// event delegation for buttons
+document.addEventListener('click', (e)=>{
+  const b = e.target.closest('button[data-act]'); if(!b) return;
+  const act = b.dataset.act, id=b.dataset.id;
+  if(act==='study') openStudy(id);
+  if(act==='quiz') openQuiz(id);
+  if(act==='flash') openFlash(id);
+});
+
+// data render
+render(window.sscpData.domain1.sections);
+
+// search
+document.getElementById('sectionSearch').addEventListener('input', function(){
+  const v = this.value.toLowerCase();
+  const sections = window.sscpData.domain1.sections.filter(s=>
+    (s.title+s.description+(s.topics||[]).join(' ')).toLowerCase().includes(v));
+  render(sections);
+});
+
+</script>
+</body>
+</html>

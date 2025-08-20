@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSCP Study Hub</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Back Button -->
+    <button class="back-button" id="backButton">
+        ← Back to Dashboard
+    </button>
+
+    <!-- App Container -->
+    <div id="app"></div>
+
+    <!-- Data Loader (MUST BE FIRST!) -->
+        <!-- Data Files (Load First) -->
+    <script src="data/domain1-sections.js"></script>
+    <script src="data/domain2-sections.js"></script>
+    
+    <!-- DataLoader (Load After Data) -->
+    <script src="data/loader.js"></script>
+
+    <!-- Core Scripts -->
+    <script src="core/state.js"></script>
+    <script src="core/router.js"></script>
+    <script src="core/app.js"></script>
+
+    <!-- Component Scripts -->
+    <script src="components/modal.js"></script>
+    <script src="components/quiz.js"></script>
+    <script src="components/flashcards.js"></script>
+    <script src="components/notes.js"></script>
+
+    <!-- Page Scripts -->
+    <script src="pages/dashboard.js"></script>
+    <script src="pages/domain.js"></script>
+
+    <!-- Data Scripts -->
+    <script src="data/domains.js"></script>
+    <script src="data/quizzes.js"></script>
+    <script src="data/flashcards.js"></script>
+
+    <!-- Initialize App -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Will be initialized when SSCPApp is loaded
+            if (typeof SSCPApp !== 'undefined') {
+                SSCPApp.init();
+            } else {
+                console.log('Waiting for core files...');
+            }
+        });
+    </script>
+</body>
+</html>

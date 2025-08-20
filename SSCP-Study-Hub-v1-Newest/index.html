@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SSCP Study Hub - Dashboard</title>
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body class="bg">
+  <div id="app">
+    <!-- SPA Content will be rendered here -->
+  </div>
+
+  <!-- Data Layer - Load first -->
+  <script src="data/domains.js"></script>
+  <script src="data/quizzes.js"></script>
+  <script src="data/flashcards.js"></script>
+
+  <!-- Utils -->
+  <script>
+    // Basic DOM utility for SPA
+    function createElement(tag, attrs = {}, children = []) {
+      const el = document.createElement(tag);
+      Object.entries(attrs).forEach(([key, value]) => {
+        if (key === 'className') el.className = value;
+        else if (key === 'onclick') el.addEventListener('click', value);
+        else if (key.startsWith('data-')) el.setAttribute(key, value);
+        else el[key] = value;
+      });
+      children.forEach(child => {
+        if (typeof child === 'string') el.appendChild(document.createTextNode(child));
+        else if (child instanceof Element) el.appendChild(child);
+      });
+      return el;
+    }
+
+    function goTo(path) {
+      window.location.hash = path.replace('.html', '');
+    }
+  </script>
+
+  <!-- Simple Router -->
+  <script>
+    window.SSCPRouter = {
+      init() {
+        window.addEventListener('hashchange', () => this.handleRoute());
+        this.handleRoute();
+      },
+      
+      handleRoute() {
+        const hash = location.hash.slice(1) || '';
+        const app = document.getElementById('app');
+        
+        if (hash === 'domain1' || hash === '/domain/1') {
+          this.renderDomain(1);
+        } else if (hash === 'domain2' || hash === '/domain/2') {
+          this.renderDomain(2);
+        } else if (hash === 'notes') {
+          this.renderNotes();
+        } else {
+          this.renderDashboard();
+        }
+      },
+      
+      renderDashboard() {
+        const app = document.getElementById('app');
+        app.innerHTML = `
+          <div class="container">
+            <header class="center">
+              <h1 class="title">SSCP Study Hub</h1>
+              <p class="subtitle">Systems Security Certified Practitioner - Complete Interactive Learning Path</p>
+            </header>
+
+            <div class="search">
+              <input id="searchInput" class="search-input" placeholder="Search domains, topics, or concepts..." />
+            </div>
+
+            <section class="grid domains" id="domainsGrid">
+              <!-- Domain 1 card -->
+              <div class="card dom border-d1">
+                <div class="dom-head"><div class="dom-num d1">1.</div>
+                <h3 class="dom-title">Security Concepts &amp; Practices</h3></div>
+                <p class="dom-sub">Foundation of Information Security</p>
+                <button class="btn dark" onclick="goTo('#domain1')">View Details</button>
+              </div>
+
+              <!-- Domain 2 card -->
+              <div class="card dom border-d2">
+                <div class="dom-head"><div class="dom-num d2">2.</div>
+                <h3 class="dom-title">Access Controls</h3></div>
+                <p class="dom-sub">Identity, Trust &amp; Access Models</p>
+                <button onclick="goTo('#domain2')" class="btn dark">View Details</button>
+              </div>
+
+              <!-- Coming soon cards -->
+              <div class="card dom border-d3">
+                <div class="dom-head"><div class="dom-num d3">3.</div>
+                <h3 class="dom-title">Incident Response &amp; Recovery</h3></div>
+                <p class="dom-sub">Coming soon</p>
+                <button class="btn">Coming Soon</button>
+              </div>
+
+              <div class="card dom border-d4">
+                <div class="dom-head"><div class="dom-num d4">4.</div>
+                <h3 class="dom-title">Cryptography</h3></div>
+                <p class="dom-sub">Coming soon</p>
+                <button class="btn">Coming Soon</button>
+              </div>
+
+              <div class="card dom border-d5">
+                <div class="dom-head"><div class="dom-num d5">5.</div>
+                <h3 class="dom-title">Malicious Attacks &amp; Vulnerabilities</h3></div>
+                <p class="dom-sub">Coming soon</p>
+                <button class="btn">Coming Soon</button>
+              </div>
+
+              <div class="card dom border-d6">
+                <div class="dom-head"><div class="dom-num d6">6.</div>
+                <h3 class="dom-title">Systems &amp; Application Security</h3></div>
+                <p class="dom-sub">Coming soon</p>
+                <button class="btn">Coming Soon</button>
+              </div>
+
+              <div class="card dom border-d7">
+                <div class="dom-head"><div class="dom-num d7">7.</div>
+                <h3 class="dom-title">Networks &amp; Communications</h3></div>
+                <p class="dom-sub">Coming soon</p>
+                <button class="btn">Coming Soon</button>
+              </div>
+            
+              <!-- SSCP Notes card -->
+              <div class="card dom border-d3">
+                <div class="dom-head"><div class="dom-num d3">📝</div>
+                <h3 class="dom-title">SSCP Notes</h3></div>
+                <p class="dom-sub">Personal notes by domain</p>
+                <button class="btn dark" onclick="goTo('#notes')">Open</button>
+              </div>
+            </section>
+
+            <section class="panel overview">
+              <h3>🎯 SSCP Certification Overview</h3>
+              <p>Systems Security Certified Practitioner - Hands-on cybersecurity skills for IT professionals</p>
+              <div class="grid stats">
+                <div class="stat"><div class="num">7</div><div class="desc">Comprehensive Domains</div></div>
+                <div class="stat"><div class="num">125</div><div class="desc">Exam Questions</div></div>
+                <div class="stat"><div class="num">3</div><div class="desc">Hours Exam Time</div></div>
+                <div class="stat"><div class="num">700</div><div class="desc">Passing Score</div></div>
+              </div>
+            </section>
+          </div>
+        `;
+        
+        // Setup search
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+          searchInput.addEventListener('input', function() {
+            const val = this.value.toLowerCase();
+            document.querySelectorAll('.card.dom').forEach(c => {
+              const text = c.innerText.toLowerCase();
+              c.style.display = text.includes(val) ? 'flex' : 'none';
+            });
+          });
+        }
+      },
+      
+      renderDomain(domainId) {
+        const domain = window.sscpData[`domain${domainId}`];
+        if (!domain) {
+          document.getElementById('app').innerHTML = '<div class="error">Domain not found</div>';
+          return;
+        }
+        
+        // Set CSS custom properties for domain-specific colors
+        const domainColors = {
+          1: '#4f46e5', // blue
+          2: '#e11d48', // red/pink  
+          3: '#0891b2', // cyan
+          4: '#059669', // green
+          5: '#dc2626', // red
+          6: '#7c3aed', // violet
+          7: '#ea580c'  // orange
+        };
+        
+        document.documentElement.style.setProperty('--page-accent', domainColors[domainId]);
+        
+        const app = document.getElementById('app');
+        app.innerHTML = `
+          <div class="container">
+            <div class="search">
+              <input class="search-input" id="sectionSearch" placeholder="Search sections and topics..." />
+            </div>
+
+            <header class="hero" style="background: linear-gradient(135deg, ${domainColors[domainId]}22, ${domainColors[domainId]}44);">
+              <h2 style="color: ${domainColors[domainId]};">${domain.title}</h2>
+              <p>${domain.subtitle}</p>
+            </header>
+
+            <section id="sections" class="grid sections domain-${domainId}"></section>
+
+            <section class="panel overview bottom">
+              <h3>🎯 Domain ${domainId} Key Takeaways</h3>
+              <p>${domainId === 1 ? 'Information Security exists to support organizations in achieving their goals by protecting vital information assets' : 'Control who gets in, what they can do, and when — using strong authentication, sound trust models, and well-governed access.'}</p>
+              <div class="grid stats">
+                ${domainId === 1 ? `
+                  <div class="stat"><div class="num">🏛️</div><div class="desc">Canon 1 takes precedence - Society first</div></div>
+                  <div class="stat"><div class="num">🔐</div><div class="desc">CIA: Confidentiality • Integrity • Availability</div></div>
+                  <div class="stat"><div class="num">⚖️</div><div class="desc">Due Care vs Diligence: Action vs Verification</div></div>
+                  <div class="stat"><div class="num">🛡️</div><div class="desc">Layered Defense: multiple security controls</div></div>
+                ` : `
+                  <div class="stat"><div class="num">🧩</div><div class="desc">IAAA & IAM life cycle: Identification → Authentication → Authorization → Accounting</div></div>
+                  <div class="stat"><div class="num">🔑</div><div class="desc">Auth methods: MFA (TOTP/tokens/biometrics), SSO (Kerberos, ADFS, OIDC)</div></div>
+                  <div class="stat"><div class="num">🏷️</div><div class="desc">Models: MAC • DAC • RBAC • ABAC (+ RuBAC, Risk‑based)</div></div>
+                  <div class="stat"><div class="num">🧭</div><div class="desc">Zero Trust: verify explicitly, least privilege, continuous evaluation</div></div>
+                `}
+              </div>
+            </section>
+            
+            <button class="btn ghost" onclick="goTo('#')" style="margin: 20px 0;">← Back to Dashboard</button>
+          </div>
+
+          <!-- Modal -->
+          <div class="modal" id="modal">
+            <div class="modal-content">
+              <button class="close" id="closeModal">×</button>
+              <div id="modalBody"></div>
+            </div>
+          </div>
+          
+          <!-- Lightbox for images -->
+          <div class="lightbox" id="lightbox">
+            <img id="lightImg" src="" alt="">
+          </div>
+        `;
+        
+        this.renderSections(domain, domainId);
+        this.setupModal();
+      },
+      
+      renderSections(domain, domainId) {
+        const sectionsContainer = document.getElementById('sections');
+        if (!sectionsContainer) return;
+        
+        const domainColors = {
+          1: '#4f46e5', 2: '#e11d48', 3: '#0891b2', 4: '#059669', 
+          5: '#dc2626', 6: '#7c3aed', 7: '#ea580c'
+        };
+        
+        domain.sections.forEach(section => {
+          const sectionCard = createElement('article', { className: 'card section' }, [
+            createElement('div', { className: 'section-header' }, [
+              createElement('span', { 
+                className: 'pill',
+                style: `background: ${domainColors[domainId]}; color: white;`
+              }, [section.id]),
+              createElement('h3', {}, [section.title])
+            ]),
+            createElement('p', { className: 'muted' }, [section.description]),
+            createElement('ul', { className: 'bullets' }, 
+              (section.topics || []).slice(0, 5).map(topic => 
+                createElement('li', {}, [topic])
+              )
+            ),
+            createElement('div', { className: 'actions' }, [
+              createElement('button', {
+                className: 'btn',
+                onclick: () => this.openStudy(section)
+              }, ['📘 Study']),
+              createElement('button', {
+                className: 'btn', 
+                onclick: () => this.openQuiz(section.id, domainId)
+              }, ['🧠 Quiz']),
+              createElement('button', {
+                className: 'btn',
+                onclick: () => this.openFlash(section.id, domainId)
+              }, ['🗂️ Flashcards'])
+            ])
+          ]);
+          
+          sectionsContainer.appendChild(sectionCard);
+        });
+        
+        // Setup search
+        const searchInput = document.getElementById('sectionSearch');
+        if (searchInput) {
+          searchInput.addEventListener('input', function() {
+            const val = this.value.toLowerCase();
+            document.querySelectorAll('.card.section').forEach(card => {
+              const text = card.innerText.toLowerCase();
+              card.style.display = text.includes(val) ? 'flex' : 'none';
+            });
+          });
+        }
+      },
+      
+      setupModal() {
+        const modal = document.getElementById('modal');
+        const closeBtn = document.getElementById('closeModal');
+        if (closeBtn) {
+          closeBtn.onclick = () => modal.classList.remove('show');
+        }
+      },
+      
+      openStudy(section) {
+        const modal = document.getElementById('modal');
+        const body = document.getElementById('modalBody');
+        const concepts = section.concepts || [];
+        
+        // Debug section data
+        console.log('=== DEBUG SECTION ===');
+        console.log('Full section object:', section);
+        console.log('Section ID:', section.id);
+        console.log('Section images property:', section.images);
+        console.log('Images length:', section.images ? section.images.length : 'undefined');
+        console.log('===================');
+        
+        let studyContent = `<h2>${section.title}</h2><p class="muted">${section.description}</p>`;
+        
+        // Add concepts
+        studyContent += concepts.map((c, i) => `
+          <div class="concept">
+            <h4>${c.title || ('Concept ' + (i + 1))}</h4>
+            ${c.definition ? '<p>' + c.definition + '</p>' : ''}
+            ${c.details ? ('<ul>' + c.details.map(d => '<li>' + d + '</li>').join('') + '</ul>') : ''}
+            ${c.example ? '<div class="example"><b>Example:</b> ' + c.example + '</div>' : ''}
+            ${c.memory_tip ? '<div class="tip">💡 ' + c.memory_tip + '</div>' : ''}
+          </div>`).join('');
+        
+        // Add images if available
+        if (section.images && section.images.length > 0) {
+          console.log('Found images, adding gallery...');
+          studyContent += '<div class="study-gallery">';
+          section.images.forEach((img, index) => {
+            console.log('Adding image:', img);
+            studyContent += `
+              <figure>
+                <img src="${img}" alt="Illustration ${index + 1}" 
+                     onerror="this.src='https://via.placeholder.com/300x200/e11d48/ffffff?text=Fig+${index + 1}'; console.log('Image failed to load:', '${img}')" 
+                     onload="console.log('Image loaded successfully:', '${img}')"
+                     onclick="openLightbox('${img}')">
+                <figcaption>Figure ${index + 1} - ${img.split('/').pop()}</figcaption>
+              </figure>`;
+          });
+          studyContent += '</div>';
+        } else {
+          console.log('No images found for section:', section.id);
+          console.log('Adding placeholder text...');
+          studyContent += '<div style="padding: 20px; background: #f0f0f0; border-radius: 8px; margin: 10px 0;"><p><em>Images will be displayed here when available.</em></p></div>';
+        }
+        
+        body.innerHTML = studyContent;
+        modal.classList.add('show');
+        
+        // Setup lightbox
+        this.setupLightbox();
+      },
+      
+      setupLightbox() {
+        const lightbox = document.getElementById('lightbox');
+        if (lightbox) {
+          lightbox.addEventListener('click', () => {
+            lightbox.classList.remove('show');
+          });
+        }
+      },
+      
+      openQuiz(sectionId, domainId) {
+        const modal = document.getElementById('modal');
+        const body = document.getElementById('modalBody');
+        const quizData = domainId === 1 ? window.d1Quiz : window.d2Quiz;
+        const questions = quizData[sectionId] || [];
+        
+        if (!questions.length) {
+          body.innerHTML = '<p>No quiz yet for this section.</p>';
+          modal.classList.add('show');
+          return;
+        }
+        
+        let idx = 0, score = 0;
+        const renderQ = () => {
+          const q = questions[idx];
+          body.innerHTML = `
+            <h2>Quiz: ${sectionId}</h2>
+            <p class="muted">Question ${idx + 1} of ${questions.length}</p>
+            <div class="quiz-q">${q.question}</div>
+            <div class="quiz-opts">
+              ${q.options.map((op, i) => '<button class="opt" data-i="' + i + '">' + String.fromCharCode(65 + i) + '. ' + op + '</button>').join('')}
+            </div>
+            <div class="explain muted" id="exp" style="display:none">${q.explanation || ''}</div>
+            <div class="quiz-nav" id="nav" style="display:none"></div>
+          `;
+          body.querySelectorAll('.opt').forEach(b => b.onclick = (e) => {
+            const i = +e.target.dataset.i;
+            e.target.classList.add(i === q.correct ? 'correct' : 'wrong');
+            if (i === q.correct) score++;
+            body.querySelectorAll('.opt').forEach(x => x.disabled = true);
+            document.getElementById('exp').style.display = 'block';
+            const last = (idx === questions.length - 1);
+            document.getElementById('nav').style.display = 'flex';
+            document.getElementById('nav').innerHTML = '<button class="btn" id="nbtn">' + (last ? 'Finish' : 'Next') + '</button>';
+            document.getElementById('nbtn').onclick = () => {
+              if (last) {
+                body.innerHTML = '<h2>🎉 Done!</h2><p class="muted">Score: ' + score + ' / ' + questions.length + '</p>';
+              } else { idx++; renderQ(); }
+            };
+          });
+        };
+        renderQ();
+        modal.classList.add('show');
+      },
+      
+      openFlash(sectionId, domainId) {
+        const modal = document.getElementById('modal');
+        const body = document.getElementById('modalBody');
+        const cardData = domainId === 1 ? window.d1Cards : window.d2Cards;
+        const cards = cardData[sectionId] || [];
+        
+        if (!cards.length) {
+          body.innerHTML = '<p>No flashcards yet for this section.</p>';
+          modal.classList.add('show');
+          return;
+        }
+        
+        let i = 0, flipped = false;
+        const renderCard = () => {
+          const c = cards[i];
+          body.innerHTML = `
+            <h2>Flashcards: ${sectionId}</h2>
+            <div class="fc-meta">
+              <div class="fc-counter">${i + 1} / ${cards.length}</div>
+            </div>
+            <div class="fc">
+              <div class="face">${flipped ? c.back : c.front}</div>
+            </div>
+            <div class="fc-nav">
+              <button class="btn" id="prev" ${i === 0 ? 'disabled' : ''}>← Prev</button>
+              <button class="btn" id="flip">Flip</button>
+              <button class="btn" id="next" ${i === cards.length - 1 ? 'disabled' : ''}>Next →</button>
+            </div>`;
+          document.getElementById('flip').onclick = () => { flipped = !flipped; renderCard(); };
+          document.getElementById('prev').onclick = () => { if (i > 0) { i--; flipped = false; renderCard(); } };
+          document.getElementById('next').onclick = () => { if (i < cards.length - 1) { i++; flipped = false; renderCard(); } };
+        };
+        renderCard();
+        modal.classList.add('show');
+      },
+      
+      renderNotes() {
+        const app = document.getElementById('app');
+        app.innerHTML = `
+          <div class="container narrow">
+            <header class="center">
+              <h1 class="title">SSCP Notes</h1>
+              <p class="subtitle">Write and review notes by SSCP domain. Stored locally.</p>
+            </header>
+            <div class="toolbar">
+              <button class="btn dark" onclick="alert('Notes functionality will be implemented in Phase 2')">+ New Note</button>
+              <button class="btn ghost" onclick="goTo('#')">Back to Dashboard</button>
+            </div>
+            <div class="panel">
+              <p>Notes feature will be fully implemented in Phase 2 of the restructure.</p>
+            </div>
+          </div>
+        `;
+      }
+    };
+  </script>
+
+  <!-- Initialize App -->
+  <script>
+    // Global function for lightbox
+    function openLightbox(imageSrc) {
+      const lightbox = document.getElementById('lightbox');
+      const lightImg = document.getElementById('lightImg');
+      if (lightbox && lightImg) {
+        lightImg.src = imageSrc;
+        lightbox.classList.add('show');
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      // Check if data is loaded
+      if (typeof window.sscpData !== 'undefined') {
+        console.log('✅ SSCP Data loaded successfully');
+        window.SSCPRouter.init();
+      } else {
+        console.error('❌ SSCP Data not loaded');
+        document.getElementById('app').innerHTML = '<div class="error">Failed to load data</div>';
+      }
+    });
+  </script>
+</body>
+</html>

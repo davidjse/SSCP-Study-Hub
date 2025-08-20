@@ -1,0 +1,131 @@
+:root{
+  --bg:#F6F9FC;
+  --panel:#FFFFFF;
+  --text:#0f172a;
+  --muted:#64748b;
+  --border:#e2e8f0;
+  --brand:#2b2d42;
+
+  /* domain colors (giữ nguyên) */
+  --d1:#4f46e5; --d2:#e11d48; --d3:#0891b2; --d4:#059669; --d5:#dc2626; --d6:#7c3aed; --d7:#ea580c;
+
+  /* Soft Glass palette */
+  --sg-accent:#3b82f6;      /* Sky bold */
+  --sg-accent-soft:#93c5fd; /* Sky soft */
+  --sg-card-bg:rgba(255,255,255,.58);
+  --sg-card-bd:rgba(255,255,255,.7);
+  --sg-shadow:0 20px 40px rgba(2,6,23,.10);
+}
+
+*{box-sizing:border-box}
+body.bg{background:var(--bg); color:var(--text); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, Noto Sans, "Apple Color Emoji","Segoe UI Emoji"; margin:0;}
+.container{max-width:1200px; margin:40px auto; padding:0 16px;}
+
+.search{margin: 8px 0 24px}
+.search-input{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:white;font-size:16px;box-shadow:0 4px 14px rgba(50,50,93,.05)}
+.search-input:focus{outline:none;border-color:#94a3b8}
+
+.grid{display:grid;gap:20px}
+.domains{grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); margin-top:10px}
+
+/* 2 cột rộng rãi cho domain 1 */
+.sections{grid-template-columns: repeat(2, minmax(0,1fr));}
+@media (max-width: 900px){ .sections{ grid-template-columns: 1fr; } }
+
+/* ===== HERO giữ như cũ ===== */
+.hero{background:linear-gradient(135deg,#c7d2fe, #e9d5ff); padding:26px 20px; border-radius:16px; text-align:center; box-shadow:0 10px 30px rgba(79,70,229,.18); margin-bottom:18px}
+.hero h2{margin:0 0 6px; font-size:34px}
+.hero p{margin:0; color:var(--muted); font-weight:600}
+
+/* ===== SOFT GLASS CARD ===== */
+.card.section{
+  position:relative;
+  padding-top: 18px;
+  background: var(--sg-card-bg);
+  border: 1px solid var(--sg-card-bd);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  box-shadow: var(--sg-shadow);
+  border-radius: 18px;
+  padding: 22px;
+}
+
+/* Badge tròn Soft Glass ngang tiêu đề */
+.section-header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.section-header .pill{
+  width:56px; height:56px; min-width:56px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; font-weight:800; color:#fff;
+  background: linear-gradient(135deg, var(--sg-accent), var(--sg-accent-soft));
+  box-shadow: 0 10px 24px rgba(59,130,246,.25);
+  border: 4px solid #fff;
+}
+
+/* Title, description, bullets */
+.section h3{margin:0; font-size:22px; font-weight:800}
+.section .muted{color:var(--muted); margin:0 0 12px}
+ul.bullets{margin:8px 0 14px 18px; padding:0}
+ul.bullets li{margin:8px 0}
+
+/* Hàng nút trắng */
+.actions{margin-top:auto; display:flex; gap:10px; align-items:center; justify-content:flex-start}
+.btn{
+  border:1px solid var(--border);
+  background:#fff;
+  color:#0f172a;
+  padding:10px 14px;
+  border-radius:12px;
+  min-width:120px; height:38px;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+  cursor:pointer;
+}
+.btn:hover{transform:translateY(-1px); box-shadow:0 6px 14px rgba(2,6,23,.06), inset 0 1px 0 rgba(255,255,255,.9)}
+.btn:disabled{opacity:.6; cursor:not-allowed}
+
+/* Panel dưới cùng */
+.panel{background:var(--panel); padding:28px; border:1px solid var(--border); border-radius:16px; box-shadow:0 10px 30px rgba(15,23,42,.05); margin:26px 0}
+.panel.overview h3{text-align:center;margin:0 0 10px}
+.panel.overview p{text-align:center;color:var(--muted); margin:0 0 24px}
+.stats{grid-template-columns: repeat(auto-fit, minmax(220px,1fr))}
+.stat{background:#f8fafc; border:1px solid var(--border); padding:24px; border-radius:12px; text-align:center}
+.num{font-size:28px; font-weight:800}
+.desc{color:var(--muted); font-weight:600; margin-top:8px}
+
+/* ========== Modal & Study ========= */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 10px; z-index:1000}
+.modal.show{display:flex}
+.modal-content{background:#fff;max-width:860px;width:100%;border-radius:16px;padding:24px;box-shadow:0 25px 70px rgba(0,0,0,.2);position:relative;max-height:85vh;overflow:auto}
+.close{position:absolute;top:10px;right:10px;border:none;background:#e5e7eb;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer}
+
+.concept{border-left:6px solid #6366f1; background:#fbfbff; padding:16px; border-radius:10px; margin:16px 0; box-shadow:0 8px 20px rgba(79,70,229,.08)}
+.example{background:#fff7ed;border:1px solid #fdba74;padding:10px;border-radius:8px;margin-top:8px}
+.tip{background:#eff6ff;border:1px solid #93c5fd;padding:10px;border-radius:8px;margin-top:8px}
+
+/* Quiz */
+.quiz-q{font-weight:700; font-size:18px; background:#f8fafc; padding:14px; border-left:4px solid #4f46e5; border-radius:10px}
+.quiz-opts{display:flex; flex-direction:column; gap:10px; margin-top:12px}
+.quiz-opts .opt{padding:12px;border-radius:10px;border:1px solid var(--border);background:#fff;text-align:left;cursor:pointer}
+.quiz-opts .opt.correct{border-color:#059669;background:#ecfdf5}
+.quiz-opts .opt.wrong{border-color:#ef4444;background:#fef2f2}
+.quiz-nav{margin-top:12px; display:flex; gap:10px}
+
+/* Flashcards + dots */
+.fc{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border-radius:16px;padding:50px 30px;text-align:center;margin:24px 0}
+.fc .face{white-space:pre-line; font-size:18px; font-weight:600}
+.fc-nav{display:flex; gap:10px; justify-content:center}
+.fc-meta{ display:flex; align-items:center; justify-content:space-between; margin:8px 0 6px; }
+.fc-counter{ font-weight:700; color:#374151; }
+.fc-dots{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.fc-dots .dot{
+  width:10px; height:10px; border-radius:50%;
+  border:0; background:#dbeafe; cursor:pointer; padding:0;
+  transition: transform .12s ease, background .12s ease;
+}
+.fc-dots .dot:hover{ transform: scale(1.15); }
+.fc-dots .dot[aria-current="true"]{ background: var(--sg-accent); width:12px; height:12px; }
