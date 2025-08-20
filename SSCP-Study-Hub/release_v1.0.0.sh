@@ -7,7 +7,7 @@
 # 3. chmod +x release_v1.0.0.sh && ./release_v1.0.0.sh
 
 # ✅ Thông tin phiên bản
-VERSION="v1.0.0"
+VERSION="v1.1.0"
 MESSAGE="🚀 SSCP Study Hub ($VERSION)"
 
 # === Di chuyển về thư mục gốc repo ===
